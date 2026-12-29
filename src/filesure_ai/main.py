@@ -1,14 +1,16 @@
 import os
 from contextlib import asynccontextmanager
 from enum import Enum
+from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from .search_engine import CompanySearch
 
-from fastapi.middleware.cors import CORSMiddleware
 
 class IndianState(str, Enum):
     ANDHRA_PRADESH = "Andhra Pradesh"
@@ -69,13 +71,17 @@ class CompanyResponse(BaseModel):
     paid_up_capital_inr: str = Field(alias="Paid-up capital (INR)")
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CSV_PATH = PROJECT_ROOT / "data" / "companies_normalized.csv"
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
+
 engine: Optional[CompanySearch] = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global engine
-    csv_path = os.getenv("COMPANIES_CSV", "../../data/companies_normalized.csv")
+    csv_path = os.getenv("COMPANIES_CSV", str(DEFAULT_CSV_PATH))
     engine = CompanySearch(csv_path)
     yield
     engine = None
@@ -93,6 +99,7 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
 
 @app.get("/health")
 def health():
@@ -135,14 +142,10 @@ def search_companies(
         for r in results
     ]
 
-from pathlib import Path
-from fastapi.staticfiles import StaticFiles
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
-
-app.mount(
-    "/",
-    StaticFiles(directory=FRONTEND_DIR, html=True),
-    name="frontend"
-)
+if FRONTEND_DIR.is_dir():
+    app.mount(
+        "/",
+        StaticFiles(directory=FRONTEND_DIR, html=True),
+        name="frontend",
+    )
