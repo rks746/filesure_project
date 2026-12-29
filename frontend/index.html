@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FileSure AI — Company Search</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Company Search</h1>
+        <p class="subtitle">Search by company name, previous name, or company number (top 3 matches).</p>
+      </header>
+
+      <form id="search-form" class="search-card">
+        <div class="field field-query">
+          <label for="query">Query</label>
+          <input
+            id="query"
+            name="q"
+            type="text"
+            placeholder="e.g. ABC Technologies or U72200TG2015PTC098765"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="state">State / UT</label>
+          <select id="state" name="state">
+            <option value="">All States & UTs</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="">All Statuses</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn">Search</button>
+          <button type="button" id="clear-btn" class="secondary">Reset</button>
+        </div>
+      </form>
+
+      <section class="results-section" aria-live="polite">
+        <div id="status-bar" class="status-bar">Enter a query to search.</div>
+        <div id="results" class="results-grid"></div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
