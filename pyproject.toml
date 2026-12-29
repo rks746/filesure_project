@@ -22,4 +22,4 @@ requires = ["uv_build>=0.12.18,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.vercel] 
-entrypoint = "src.filesure_ai.main:app"
+entrypoint = "filesure_ai.main:app"
