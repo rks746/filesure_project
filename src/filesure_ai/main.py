@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .search_engine import CompanySearch
 
+from fastapi import APIRouter, FastAPI, HTTPException, Query
 
 class IndianState(str, Enum):
     ANDHRA_PRADESH = "Andhra Pradesh"
@@ -101,7 +102,10 @@ app.add_middleware(
 )
 
 
-@app.get("/health")
+api_router = APIRouter()
+
+
+@api_router.get("/health")
 def health():
     return {
         "status": "ok",
@@ -109,7 +113,7 @@ def health():
     }
 
 
-@app.get(
+@api_router.get(
     "/search",
     response_model=list[CompanyResponse],
     response_model_by_alias=True,
@@ -142,6 +146,9 @@ def search_companies(
         for r in results
     ]
 
+
+app.include_router(api_router)
+app.include_router(api_router, prefix="/api")
 
 if FRONTEND_DIR.is_dir():
     app.mount(
