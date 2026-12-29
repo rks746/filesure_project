@@ -1,4 +1,4 @@
-const API_BASE_URL = window.API_BASE_URL ?? "";
+const API_BASE_URL = window.API_BASE_URL ?? "/api";
 
 const INDIAN_STATES_AND_UTS = [
   "Andhra Pradesh",
